@@ -1,5 +1,7 @@
 package dev.chidesign.lightschedule.controller;
 
+import dev.chidesign.lightschedule.service.ConfigService;
+import jakarta.annotation.Resource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,6 +16,9 @@ import java.util.TimeZone;
 @RestController
 public class LightController {
 
+    @Resource
+    ConfigService configService;
+
     @GetMapping("room/{power}")
     public String getRoom(@PathVariable("power") String power) {
         RestTemplate template = new RestTemplate();
@@ -23,14 +28,19 @@ public class LightController {
         return response.getBody();
     }
 
+    @GetMapping("live")
+    public String getLive() {
+        return Boolean.toString(configService.getLive());
+    }
+
     @GetMapping("sunrise")
     public String getSunRise() {
         double latitude = 41.8781;
         double longitude = -87.6298;
         TimeZone tz = TimeZone.getTimeZone("America/Chicago");
         Calendar day = Calendar.getInstance(tz);
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
-        sdf.setTimeZone(tz);
+//        SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
+//        sdf.setTimeZone(tz);
 //        day.set(Calendar.HOUR_OF_DAY, 12);
         Calendar[] result = SunriseSunset.getSunriseSunset(day, latitude, longitude);
         Calendar[] sunriseSunset = ca.rmen.sunrisesunset.SunriseSunset.getSunriseSunset(Calendar.getInstance(), 41.8781, -87.6298);
