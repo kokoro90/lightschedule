@@ -1,5 +1,6 @@
 package dev.chidesign.lightschedule.controller;
 
+import dev.chidesign.lightschedule.schedule.SetupJobs;
 import dev.chidesign.lightschedule.service.ConfigService;
 import jakarta.annotation.Resource;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +20,9 @@ public class LightController {
     @Resource
     ConfigService configService;
 
+    @Resource
+    SetupJobs setupJobs;
+
     @GetMapping("room/{power}")
     public String getRoom(@PathVariable("power") String power) {
         RestTemplate template = new RestTemplate();
@@ -33,19 +37,19 @@ public class LightController {
         return Boolean.toString(configService.getLive());
     }
 
-    @GetMapping("sunrise")
-    public String getSunRise() {
-        double latitude = 41.8781;
-        double longitude = -87.6298;
+    @GetMapping("schedulejobs")
+    public String scheduleJob() {
+        setupJobs.scheduleJobs();
+        return "Started jobs";
+    }
+
+    @GetMapping("sunrisesunset")
+    public String getSunRiseSunSet() {
+        double latitude = configService.getLatitude();
+        double longitude = configService.getLongitude();
         TimeZone tz = TimeZone.getTimeZone("America/Chicago");
         Calendar day = Calendar.getInstance(tz);
-//        SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
-//        sdf.setTimeZone(tz);
-//        day.set(Calendar.HOUR_OF_DAY, 12);
         Calendar[] result = SunriseSunset.getSunriseSunset(day, latitude, longitude);
-        Calendar[] sunriseSunset = ca.rmen.sunrisesunset.SunriseSunset.getSunriseSunset(Calendar.getInstance(), 41.8781, -87.6298);
-        System.out.println("Sunrise at: " + sunriseSunset[0].getTime());
-        System.out.println("Sunset at: " + sunriseSunset[1].getTime());
         return printCalendars(tz, result);
     }
 
@@ -57,9 +61,9 @@ public class LightController {
 
     private String printCalendars(TimeZone tz, Calendar[] calendars) {
         if (calendars == null) {
-            System.out.println("N/A");
             return null;
         }
+
         return printCalendar(tz, calendars[0]) + "\n" + printCalendar(tz, calendars[1]);
     }
 }

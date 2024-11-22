@@ -2,44 +2,19 @@ package dev.chidesign.lightschedule.db;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 @Entity
 public class Light {
     @Id
     private String id;
-    private String on;
-    private String off;
-
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
-    }
-
-    public String getOn() {
-        return on;
-    }
-
-    public void setOn(String on) {
-        this.on = on;
-    }
-
-    public String getOff() {
-        return off;
-    }
-
-    public void setOff(String off) {
-        this.off = off;
-    }
-
-    public Light() {
-    }
-
-    public Light(String id, String on, String off) {
-        this.id = id;
-        this.on = on;
-        this.off = off;
-    }
+    private String onUrl;
+    private String onSchedule;
+    private String offUrl;
+    private String offSchedule;
 }

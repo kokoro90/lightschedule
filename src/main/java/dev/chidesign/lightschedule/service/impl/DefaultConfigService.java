@@ -47,6 +47,17 @@ public class DefaultConfigService implements ConfigService {
         return Double.parseDouble(longString);
     }
 
+    public String getTimeZone() {
+        String timeZone = retrieveConfig("timezone");
+
+        if(StringUtils.isEmpty(timeZone)) {
+            timeZone = "America/Chicago";
+            saveConfig("timezone", timeZone);
+        }
+
+        return timeZone;
+    }
+
     private String retrieveConfig(String item) {
         Optional<ConfigItem> optionalItem = repository.findById(item);
         ConfigItem configItem = optionalItem.orElse(new ConfigItem("", ""));

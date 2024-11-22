@@ -4,4 +4,5 @@ public interface ConfigService {
     boolean getLive();
     double getLatitude();
     double getLongitude();
+    String getTimeZone();
 }

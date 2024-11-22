@@ -4,9 +4,12 @@ import dev.chidesign.lightschedule.db.Light;
 import dev.chidesign.lightschedule.db.LightRepository;
 import dev.chidesign.lightschedule.service.LightService;
 import jakarta.annotation.Resource;
+import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 
+@Component
 public class DefaultLightService implements LightService {
     @Resource
     LightRepository repository;
@@ -16,9 +19,13 @@ public class DefaultLightService implements LightService {
         Light light = optionalLight.orElse(null);
 
         return switch (action) {
-            case "on" -> null != light ? light.getOn() : "";
-            case "off" -> null != light ? light.getOff() : "";
+            case "on" -> null != light ? light.getOnUrl() : "";
+            case "off" -> null != light ? light.getOffUrl() : "";
             default -> "";
         };
+    }
+
+    public List<Light> getLights() {
+        return repository.findAll();
     }
 }
