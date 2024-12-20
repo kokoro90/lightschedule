@@ -2,6 +2,7 @@ package dev.chidesign.lightschedule.controller;
 
 import dev.chidesign.lightschedule.schedule.SetupJobs;
 import dev.chidesign.lightschedule.service.ConfigService;
+import dev.chidesign.lightschedule.service.LightService;
 import jakarta.annotation.Resource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,6 +22,9 @@ public class LightController {
     ConfigService configService;
 
     @Resource
+    LightService lightService;
+
+    @Resource
     SetupJobs setupJobs;
 
     @GetMapping("room/{power}")
@@ -29,6 +33,15 @@ public class LightController {
         String url = "http://192.168.1.24/";
         ResponseEntity<String> response
                 = template.getForEntity(url + power, String.class);
+        return response.getBody();
+    }
+
+    @GetMapping("light/{light}/{power}")
+    public String getRoom(@PathVariable("light") String light, @PathVariable("power") String power) {
+        RestTemplate template = new RestTemplate();
+        String url = lightService.getUrl(light, power);
+        ResponseEntity<String> response
+                = template.getForEntity(url, String.class);
         return response.getBody();
     }
 

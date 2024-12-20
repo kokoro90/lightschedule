@@ -17,4 +17,5 @@ public class Light {
     private String onSchedule;
     private String offUrl;
     private String offSchedule;
+    private String statusUrl;
 }

@@ -21,6 +21,7 @@ public class DefaultLightService implements LightService {
         return switch (action) {
             case "on" -> null != light ? light.getOnUrl() : "";
             case "off" -> null != light ? light.getOffUrl() : "";
+            case "status" -> null != light ? light.getStatusUrl() : "";
             default -> "";
         };
     }

@@ -42,9 +42,9 @@ public class SetupJobs {
         simpleDateFormat.setTimeZone(tz);
         Scheduler scheduler = quartzScheduler.getScheduler();
         Calendar[] sunriseSunset = getSunriseSunset();
-        Calendar now = Calendar.getInstance();
-        Calendar onScheduledTime = Calendar.getInstance();
-        Calendar offScheduledTime = Calendar.getInstance();
+        Calendar now = Calendar.getInstance(tz);
+        Calendar onScheduledTime = Calendar.getInstance(tz);
+        Calendar offScheduledTime = Calendar.getInstance(tz);
         Random random = new Random();
         int randomAdjust;
 
@@ -54,7 +54,7 @@ public class SetupJobs {
             if(light.getOnSchedule().equals("sunset")) {
                 onScheduledTime = sunriseSunset[1];
             } else {
-                onScheduledTime.set(Calendar.HOUR, Integer.parseInt(light.getOnSchedule()));
+                onScheduledTime.set(Calendar.HOUR_OF_DAY, Integer.parseInt(light.getOnSchedule()));
                 onScheduledTime.set(Calendar.MINUTE, 0);
             }
 
@@ -63,7 +63,7 @@ public class SetupJobs {
             if(light.getOffSchedule().equals("sunrise")) {
                 offScheduledTime = sunriseSunset[0];
             } else {
-                offScheduledTime.set(Calendar.HOUR, Integer.parseInt(light.getOffSchedule()));
+                offScheduledTime.set(Calendar.HOUR_OF_DAY, Integer.parseInt(light.getOffSchedule()));
                 offScheduledTime.set(Calendar.MINUTE, 0);
             }
 
