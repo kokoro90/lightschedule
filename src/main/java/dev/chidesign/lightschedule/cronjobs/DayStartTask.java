@@ -11,7 +11,7 @@ public class DayStartTask {
     @Resource
     private SetupJobs setupJobs;
 
-    @Scheduled(cron = "0 0 0 * * *")
+    @Scheduled(cron = "0 0 1 * * *")
     public void firstTask() {
         setupJobs.scheduleJobs();
     }

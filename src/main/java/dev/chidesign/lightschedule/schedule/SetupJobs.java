@@ -19,6 +19,7 @@ import org.springframework.stereotype.Component;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Calendar;
+import java.util.Date;
 import java.util.Random;
 import java.util.TimeZone;
 
@@ -47,6 +48,7 @@ public class SetupJobs {
         Calendar offScheduledTime = Calendar.getInstance(tz);
         Random random = new Random();
         int randomAdjust;
+        String groupName = configService.getGroupName();
 
         for(Light light: lightService.getLights()) {
             randomAdjust = -15 + random.nextInt(30);
@@ -74,6 +76,7 @@ public class SetupJobs {
                     logger.info("Scheduling light {} to be turned on at {}", light.getId(), simpleDateFormat.format(onScheduledTime.getTime()));
                     scheduler.scheduleJob(JobBuilder.newJob(LightJob.class)
                             .usingJobData("url", light.getOnUrl())
+                            .withIdentity(light.getId() + "_on", groupName)
                             .build(), TriggerBuilder.newTrigger()
                             .startAt(onScheduledTime.getTime())
                             .build());
@@ -83,8 +86,28 @@ public class SetupJobs {
                     logger.info("Scheduling light {} to be turned off at {}", light.getId(), simpleDateFormat.format(offScheduledTime.getTime()));
                     scheduler.scheduleJob(JobBuilder.newJob(LightJob.class)
                             .usingJobData("url", light.getOffUrl())
+                            .withIdentity(light.getId() + "_off", groupName)
                             .build(), TriggerBuilder.newTrigger()
                             .startAt(offScheduledTime.getTime())
+                            .build());
+                }
+
+                if((now.after(onScheduledTime) && now.before(offScheduledTime))
+                        || (now.after(onScheduledTime) && now.after(offScheduledTime) && offScheduledTime.before(onScheduledTime))) {
+                    logger.info("Turning light {} on as part of setting up jobs", light.getId());
+                    scheduler.scheduleJob(JobBuilder.newJob(LightJob.class)
+                            .usingJobData("url", light.getOnUrl())
+                            .withIdentity(light.getId() + "on_immediate", groupName)
+                            .build(), TriggerBuilder.newTrigger()
+                            .startAt(new Date())
+                            .build());
+                } else if (now.after(offScheduledTime) && now.before(onScheduledTime)) {
+                    logger.info("Turning light {} off as part of setting up jobs", light.getId());
+                    scheduler.scheduleJob(JobBuilder.newJob(LightJob.class)
+                            .usingJobData("url", light.getOffUrl())
+                            .withIdentity(light.getId() + "off_immediate", groupName)
+                            .build(), TriggerBuilder.newTrigger()
+                            .startAt(new Date())
                             .build());
                 }
             } catch (SchedulerException e) {

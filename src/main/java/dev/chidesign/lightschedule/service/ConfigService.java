@@ -5,4 +5,5 @@ public interface ConfigService {
     double getLatitude();
     double getLongitude();
     String getTimeZone();
+    String getGroupName();
 }

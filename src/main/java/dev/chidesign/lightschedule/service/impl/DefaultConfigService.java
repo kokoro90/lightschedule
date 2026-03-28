@@ -58,6 +58,17 @@ public class DefaultConfigService implements ConfigService {
         return timeZone;
     }
 
+    public String getGroupName() {
+        String groupName = retrieveConfig("groupname");
+
+        if(StringUtils.isEmpty(groupName)) {
+            groupName = "lights";
+            saveConfig("groupname", groupName);
+        }
+
+        return groupName;
+    }
+
     private String retrieveConfig(String item) {
         Optional<ConfigItem> optionalItem = repository.findById(item);
         ConfigItem configItem = optionalItem.orElse(new ConfigItem("", ""));
